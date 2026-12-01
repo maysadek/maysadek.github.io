@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
+video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}video::-webkit-media-controls{display:none!important}
+
 :root{
   --paper:#FFFFFF; --paper-2:#F6F3EE; --ink:#1C1815; --ink-soft:#7A7068; --line:rgba(28,24,21,.12);
   --gold:#A8875C; --night:#14110F; --on-night:#FFFFFF;
@@ -333,7 +335,11 @@ footer small{display:block;margin-top:36px;color:var(--ink-soft);font-size:12px;
   var fg=document.getElementById('reel'),bg=document.querySelector('.bgv');
   function sync(){if(matchMedia('(min-width:900px)').matches&&!bg.src){bg.src=fg.currentSrc||fg.src;bg.play().catch(function(){})}}
   sync();addEventListener('resize',sync);
-  if(reduce){fg.removeAttribute('autoplay');fg.pause()}else{var pp=fg.play();if(pp)pp.catch(function(){})}
+  fg.muted=true;fg.defaultMuted=true;
+  function kick(){[fg,bg].forEach(function(v){if(v&&v.src&&v.paused){v.muted=true;var q=v.play();if(q)q.catch(function(){})}})}
+  kick();fg.addEventListener('loadeddata',kick);fg.addEventListener('canplay',kick);
+  ['touchstart','pointerdown','scroll','keydown'].forEach(function(e){addEventListener(e,kick,{passive:true})});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
 
   var hdr=document.getElementById('hdr'),hero=document.querySelector('.hero');
   var fab=document.getElementById('fab');
